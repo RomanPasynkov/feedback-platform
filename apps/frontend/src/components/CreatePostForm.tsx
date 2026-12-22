@@ -85,7 +85,7 @@ export function CreatePostForm({ submitting, catalog, requireType, requireTag, o
         </div></fieldset>
       </div>
 
-      {formError && <p className="field-error" role="alert">{formError}</p>}
+      {formError && <p className="post-form-feedback field-error" role="alert">{formError}</p>}
 
       <div className="form-actions">
         {onCancel && <button className="secondary-button" onClick={onCancel} type="button">Отмена</button>}

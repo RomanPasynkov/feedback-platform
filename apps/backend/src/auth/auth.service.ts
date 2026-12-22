@@ -16,6 +16,7 @@ export interface PublicUser {
   id: string;
   email: string;
   displayName: string;
+  avatarId: string | null;
 }
 
 @Injectable()
@@ -174,7 +175,7 @@ function hashToken(token: string): Buffer {
 }
 
 function toPublicUser(row: UserRow): PublicUser {
-  return { id: row.id, email: row.email, displayName: row.display_name };
+  return { id: row.id, email: row.email, displayName: row.display_name, avatarId: row.avatar_id };
 }
 
 function isUniqueViolation(error: unknown): boolean {

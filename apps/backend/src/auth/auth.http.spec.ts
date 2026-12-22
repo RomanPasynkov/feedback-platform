@@ -28,7 +28,7 @@ describe("HTTP auth flow", () => {
       .overrideProvider(AuthRepository)
       .useValue({
         async createUser(id: string, email: string, displayName: string, passwordHash: string) {
-          const user = { id, email, display_name: displayName, password_hash: passwordHash };
+          const user = { id, email, display_name: displayName, password_hash: passwordHash, avatar_id: null };
           users.set(email, user);
           return user;
         },

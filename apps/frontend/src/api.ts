@@ -1,4 +1,4 @@
-import type { CatalogItem, CatalogItemInput, CatalogKind, CreatePostInput, Notification, PermissionKey, Post, Project, ProjectCatalog, ProjectInput, ProjectMember, ProjectRole, RegisterInput, RoleInput, User } from "./types";
+import type { AvatarKind, CatalogItem, CatalogItemInput, CatalogKind, CreatePostInput, Notification, PermissionKey, Post, PostComment, PostModerationSettings, Project, ProjectCatalog, ProjectInput, ProjectMember, ProjectRole, RegisterInput, RoleInput, User } from "./types";
 
 const API_URL = import.meta.env.VITE_API_URL ?? `http://${window.location.hostname}:3000/api`;
 
@@ -33,6 +33,31 @@ export function getPosts(projectId: string): Promise<Post[]> {
 
 export function getAllPosts(): Promise<Post[]> {
   return request<Post[]>("/posts");
+}
+
+export function getPost(postId: string): Promise<Post> {
+  return request<Post>(`/posts/${postId}`);
+}
+
+export function getComments(postId: string, options: { limit?: number; signal?: AbortSignal } = {}): Promise<PostComment[]> {
+  const suffix = options.limit === undefined ? "" : `?limit=${options.limit}`;
+  return request<PostComment[]>(`/posts/${postId}/comments${suffix}`, { signal: options.signal });
+}
+
+export function createComment(postId: string, body: string): Promise<PostComment> {
+  return request<PostComment>(`/posts/${postId}/comments`, { method: "POST", body: JSON.stringify({ body }) });
+}
+
+export function updateComment(postId: string, commentId: string, body: string): Promise<PostComment> {
+  return request<PostComment>(`/posts/${postId}/comments/${commentId}`, { method: "PATCH", body: JSON.stringify({ body }) });
+}
+
+export function voteForComment(postId: string, commentId: string, value: -1 | 0 | 1): Promise<PostComment> {
+  return request<PostComment>(`/posts/${postId}/comments/${commentId}/vote`, { method: "POST", body: JSON.stringify({ value }) });
+}
+
+export function deleteComment(postId: string, commentId: string): Promise<void> {
+  return request<void>(`/posts/${postId}/comments/${commentId}`, { method: "DELETE" });
 }
 
 export function getMyPosts(): Promise<Post[]> {
@@ -74,6 +99,29 @@ export function deletePost(postId: string): Promise<void> {
 
 export function getCurrentUser(): Promise<User | null> {
   return request<User | null>("/auth/me");
+}
+
+export function avatarUrl(kind: AvatarKind, id: string): string {
+  return `${API_URL}/avatars/${kind}/${id}`;
+}
+
+export function changeAccountAvatar(file: File | null): Promise<string | null> {
+  return changeAvatar("/avatars/me", file);
+}
+
+export function changeProjectAvatar(projectId: string, file: File | null): Promise<string | null> {
+  return changeAvatar(`/avatars/projects/${projectId}`, file);
+}
+
+async function changeAvatar(path: string, file: File | null): Promise<string | null> {
+  if (!file) {
+    await request<void>(path, { method: "DELETE" });
+    return null;
+  }
+  const { avatarId } = await request<{ avatarId: string }>(path, {
+    method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: file,
+  });
+  return avatarId;
 }
 
 export function register(input: RegisterInput): Promise<User> {
@@ -118,6 +166,14 @@ export function createProject(input: ProjectInput): Promise<Project> {
 
 export function updateProject(id: string, input: ProjectInput): Promise<Project> {
   return request<Project>(`/projects/${id}`, { method: "PATCH", body: JSON.stringify(input) });
+}
+
+export function getPostModeration(id: string, signal?: AbortSignal): Promise<PostModerationSettings> {
+  return request<PostModerationSettings>(`/projects/${id}/moderation`, { signal });
+}
+
+export function savePostModeration(id: string, settings: PostModerationSettings): Promise<PostModerationSettings> {
+  return request<PostModerationSettings>(`/projects/${id}/moderation`, { method: "PUT", body: JSON.stringify(settings) });
 }
 
 export function joinProject(id: string): Promise<Project> {

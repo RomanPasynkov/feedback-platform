@@ -1,5 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
+import type { DbQuery } from "../database/database.module";
 import { ProjectDto } from "./dto/project.dto";
 import { ProjectsRepository, type ProjectMember, type ProjectView } from "./projects.repository";
 import { ProjectManagementService } from "./project-management.service";
@@ -28,9 +29,8 @@ export class ProjectsService {
     return this.get(id, userId);
   }
 
-  async ensureMember(id: string, userId: string): Promise<void> {
-    await this.get(id, userId);
-    await this.repository.join(id, userId);
+  async ensureMember(id: string, userId: string, query: DbQuery): Promise<void> {
+    await this.repository.join(id, userId, query);
   }
 
   async requireOwner(id: string, userId: string): Promise<void> {

@@ -9,6 +9,7 @@ describe("PostgresPostsRepository authors", () => {
     try {
       await db.exec(`
         CREATE TABLE users (id uuid PRIMARY KEY, display_name text NOT NULL);
+        CREATE TABLE user_avatars (user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, id uuid NOT NULL);
         CREATE TABLE posts (id uuid PRIMARY KEY, project_id uuid NOT NULL,
           author_id uuid REFERENCES users(id) ON DELETE SET NULL, title text NOT NULL,
           description text NOT NULL, type text, status text, created_at timestamptz NOT NULL);

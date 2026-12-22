@@ -14,7 +14,7 @@ export class InMemoryPostsRepository implements PostsRepository {
   }
 
   async create(post: NewPostRecord): Promise<PostRecord> {
-    const created = { ...structuredClone(post), authorName: null };
+    const created = { ...structuredClone(post), authorName: null, authorAvatarId: null };
     this.posts.unshift(created);
     return structuredClone(created);
   }

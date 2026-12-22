@@ -1,6 +1,10 @@
+import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 import type { Post, ProjectCatalog } from "../types";
 import { AppSelect } from "./AppSelect";
+import { Avatar } from "./Avatar";
 import { Icon } from "./Icon";
+import { VoteControls } from "./VoteControls";
 
 interface PostCardProps {
   post: Post;
@@ -10,6 +14,8 @@ interface PostCardProps {
   canEdit: boolean;
   canDelete: boolean;
   busy: boolean;
+  discussionPath?: string;
+  children?: ReactNode;
   onVote: (post: Post, value: -1 | 1) => Promise<void>;
   onStatusChange: (postId: string, status: string | null) => Promise<void>;
   onEdit: (post: Post) => void;
@@ -25,6 +31,8 @@ export function PostCard({
   canEdit,
   canDelete,
   busy,
+  discussionPath,
+  children,
   onVote,
   onStatusChange,
   onEdit,
@@ -41,36 +49,17 @@ export function PostCard({
 
   return (
     <article className="post-card">
-      <div className="vote-panel" aria-label={`Рейтинг: ${post.score}`} data-vote={post.currentUserVote}>
-        <button
-          aria-label="Поддержать"
-          aria-pressed={post.currentUserVote === 1}
-          className={post.currentUserVote === 1 ? "vote-button active" : "vote-button"}
-          disabled={busy}
-          onClick={() => onVote(post, 1)}
-          type="button"
-        >
-          <Icon name="chevron-up" size={18} />
-        </button>
-        <strong>{post.score}</strong>
-        <button
-          aria-label="Не поддерживать"
-          aria-pressed={post.currentUserVote === -1}
-          className={post.currentUserVote === -1 ? "vote-button active" : "vote-button"}
-          disabled={busy}
-          onClick={() => onVote(post, -1)}
-          type="button"
-        >
-          <Icon name="chevron-down" size={18} />
-        </button>
-      </div>
+      <VoteControls score={post.score} currentVote={post.currentUserVote} busy={busy} onVote={(value) => void onVote(post, value)} />
 
       <div className="post-content">
         <div className="post-meta">
           {post.type && <span className="type-badge" style={{ color: type?.color }}>{type?.name ?? post.type}</span>}
-          <span className="post-byline">{authorLabel ? `${authorLabel} · ` : ""}{date}</span>
+          <span className="post-byline">
+            {post.authorId && authorLabel && <Avatar className="byline-avatar" id={post.authorAvatarId} kind="users" name={authorLabel} />}
+            <span>{authorLabel ? `${authorLabel} · ` : ""}{date}</span>
+          </span>
         </div>
-        <h3>{post.title}</h3>
+        <h3>{discussionPath ? <Link to={discussionPath}>{post.title}</Link> : post.title}</h3>
         <p>{post.description}</p>
 
         <div className="post-footer">
@@ -97,6 +86,7 @@ export function PostCard({
           {canClassify && <button disabled={busy} onClick={() => onClassification(post)} type="button">Тип и теги</button>}
           {canDelete && <button className="danger-link" disabled={busy} onClick={() => void onDelete(post)} type="button">Удалить</button>}
         </div>}
+        {children}
       </div>
     </article>
   );

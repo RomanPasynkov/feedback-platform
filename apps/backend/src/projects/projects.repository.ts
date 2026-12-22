@@ -1,10 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import { Database } from "../database/database.module";
+import { Database, type DbQuery } from "../database/database.module";
 
 interface ProjectRow {
   id: string;
   name: string;
   description: string;
+  avatar_id: string | null;
   owner_id: string | null;
   member_count: number;
   is_member: boolean;
@@ -19,6 +20,7 @@ export interface ProjectView {
   id: string;
   name: string;
   description: string;
+  avatarId: string | null;
   ownerId: string | null;
   memberCount: number;
   isMember: boolean;
@@ -32,6 +34,7 @@ export interface ProjectView {
 export interface ProjectMember {
   id: string;
   displayName: string;
+  avatarId: string | null;
   joinedAt: string;
   isOwner: boolean;
   roleIds: string[];
@@ -43,10 +46,11 @@ export class ProjectsRepository {
 
   async list(userId: string | null): Promise<ProjectView[]> {
     const result = await this.database.query<ProjectRow>(`
-      SELECT p.*, (SELECT count(*)::int FROM project_members pm WHERE pm.project_id = p.id) AS member_count,
+      SELECT p.*, a.id AS avatar_id, (SELECT count(*)::int FROM project_members pm WHERE pm.project_id = p.id) AS member_count,
              EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id = $1) AS is_member,
              top_role.name AS top_role_name, top_role.color AS top_role_color
       FROM projects p
+      LEFT JOIN project_avatars a ON a.project_id = p.id
       LEFT JOIN LATERAL (
         SELECT r.name, r.color FROM project_member_roles mr
         JOIN project_roles r ON r.id = mr.role_id AND r.project_id = p.id
@@ -59,10 +63,11 @@ export class ProjectsRepository {
 
   async findById(id: string, userId: string | null): Promise<ProjectView | undefined> {
     const result = await this.database.query<ProjectRow>(`
-      SELECT p.*, (SELECT count(*)::int FROM project_members pm WHERE pm.project_id = p.id) AS member_count,
+      SELECT p.*, a.id AS avatar_id, (SELECT count(*)::int FROM project_members pm WHERE pm.project_id = p.id) AS member_count,
              EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id = $2) AS is_member,
              top_role.name AS top_role_name, top_role.color AS top_role_color
       FROM projects p
+      LEFT JOIN project_avatars a ON a.project_id = p.id
       LEFT JOIN LATERAL (
         SELECT r.name, r.color FROM project_member_roles mr
         JOIN project_roles r ON r.id = mr.role_id AND r.project_id = p.id
@@ -82,8 +87,8 @@ export class ProjectsRepository {
     return (await this.findById(id, ownerId))!;
   }
 
-  async join(projectId: string, userId: string): Promise<void> {
-    await this.database.query(
+  async join(projectId: string, userId: string, query: DbQuery = this.database.query.bind(this.database)): Promise<void> {
+    await query(
       "INSERT INTO project_members(project_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
       [projectId, userId],
     );
@@ -94,14 +99,15 @@ export class ProjectsRepository {
   }
 
   async members(projectId: string): Promise<ProjectMember[]> {
-    const result = await this.database.query<{ id: string; display_name: string; joined_at: Date; is_owner: boolean; role_ids: string[] }>(`
-      SELECT u.id, u.display_name, pm.joined_at, (p.owner_id = u.id) AS is_owner,
+    const result = await this.database.query<{ id: string; display_name: string; avatar_id: string | null; joined_at: Date; is_owner: boolean; role_ids: string[] }>(`
+      SELECT u.id, u.display_name, a.id AS avatar_id, pm.joined_at, (p.owner_id = u.id) AS is_owner,
         COALESCE((SELECT array_agg(mr.role_id::text) FROM project_member_roles mr
           WHERE mr.project_id = pm.project_id AND mr.user_id = pm.user_id), '{}') AS role_ids
       FROM project_members pm JOIN users u ON u.id = pm.user_id JOIN projects p ON p.id = pm.project_id
+      LEFT JOIN user_avatars a ON a.user_id = u.id
       WHERE pm.project_id = $1 ORDER BY is_owner DESC, pm.joined_at ASC`, [projectId]);
     return result.rows.map((row) => ({
-      id: row.id, displayName: row.display_name, joinedAt: row.joined_at.toISOString(), isOwner: row.is_owner,
+      id: row.id, displayName: row.display_name, avatarId: row.avatar_id, joinedAt: row.joined_at.toISOString(), isOwner: row.is_owner,
       roleIds: row.role_ids,
     }));
   }
@@ -112,6 +118,7 @@ function toView(row: ProjectRow, userId: string | null): ProjectView {
     id: row.id,
     name: row.name,
     description: row.description,
+    avatarId: row.avatar_id,
     ownerId: row.owner_id,
     memberCount: row.member_count,
     isMember: row.is_member,

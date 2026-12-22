@@ -1,8 +1,15 @@
 import { type FormEvent, useState } from "react";
 import { changeAccountPassword, updateAccountProfile } from "../api";
 import type { User } from "../types";
+import { AvatarEditor } from "./AvatarEditor";
 
-export function ProfileSettings({ user, onUpdated }: { user: User; onUpdated: (user: User) => void }) {
+interface ProfileSettingsProps {
+  user: User;
+  onUpdated: (user: User) => void;
+  onAvatarChange: (file: File | null) => Promise<void>;
+}
+
+export function ProfileSettings({ user, onUpdated, onAvatarChange }: ProfileSettingsProps) {
   const [displayName, setDisplayName] = useState(user.displayName);
   const [email, setEmail] = useState(user.email);
   const [emailPassword, setEmailPassword] = useState("");
@@ -54,7 +61,9 @@ export function ProfileSettings({ user, onUpdated }: { user: User; onUpdated: (u
   return <div className="account-settings">
     <form className="simple-panel account-card project-editor" onSubmit={(event) => void saveProfile(event)}>
       <div><h2>Данные аккаунта</h2><p className="panel-muted">Имя видно участникам. Email нужен для входа.</p></div>
-      <label>Имя<input autoComplete="name" maxLength={60} minLength={2} onChange={(event) => setDisplayName(event.target.value)} required value={displayName} /></label>
+      <AvatarEditor id={user.avatarId} kind="users" name={displayName} onChange={onAvatarChange}>
+        <label>Имя<input autoComplete="name" maxLength={60} minLength={2} onChange={(event) => setDisplayName(event.target.value)} required value={displayName} /></label>
+      </AvatarEditor>
       <label>Email<input autoComplete="email" maxLength={254} onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
       {emailChanged && <label>Текущий пароль для смены email<input autoComplete="current-password" onChange={(event) => setEmailPassword(event.target.value)} required type="password" value={emailPassword} /></label>}
       {profileError && <p className="field-error" role="alert">{profileError}</p>}

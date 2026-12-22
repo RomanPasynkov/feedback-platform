@@ -10,6 +10,7 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import fastifyCookie from "@fastify/cookie";
 
 import { AppModule } from "./app.module";
+import { registerAvatarUploadParser } from "./avatars/avatar-image";
 import { Database } from "./database/database.module";
 
 async function bootstrap(): Promise<void> {
@@ -19,6 +20,7 @@ async function bootstrap(): Promise<void> {
   );
 
   await app.register(fastifyCookie);
+  registerAvatarUploadParser(app.getHttpAdapter().getInstance());
   const allowedOrigins = (process.env.FRONTEND_ORIGIN ?? "http://localhost:5173,http://127.0.0.1:5173")
     .split(",").map((origin) => origin.trim());
   app.getHttpAdapter().getInstance().addHook("onRequest", (request, reply, done) => {

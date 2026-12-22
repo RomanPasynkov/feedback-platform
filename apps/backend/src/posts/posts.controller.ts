@@ -42,6 +42,14 @@ export class PostsController {
     return this.postsService.findAll(user?.id ?? null, query.projectId, query.mine === "true");
   }
 
+  @Get(":id")
+  @ApiOperation({ summary: "Получить отдельную публикацию" })
+  @ApiOkResponse({ type: PostView })
+  async findOne(@Param("id", ParseUUIDPipe) id: string, @Req() request: FastifyRequest): Promise<PostView> {
+    const user = await this.auth.currentUser(request);
+    return this.postsService.findOne(id, user?.id ?? null);
+  }
+
   @Post()
   @ApiOperation({ summary: "Создать публикацию" })
   @ApiCreatedResponse({ type: PostView })

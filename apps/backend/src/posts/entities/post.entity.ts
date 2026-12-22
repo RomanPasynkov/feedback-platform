@@ -7,6 +7,7 @@ export interface PostRecord {
   projectId: string;
   authorId: string | null;
   authorName: string | null;
+  authorAvatarId: string | null;
   title: string;
   description: string;
   type: string | null;
@@ -28,6 +29,9 @@ export class PostView {
 
   @ApiProperty({ nullable: true })
   authorName!: string | null;
+
+  @ApiProperty({ format: "uuid", nullable: true })
+  authorAvatarId!: string | null;
 
   @ApiProperty()
   title!: string;

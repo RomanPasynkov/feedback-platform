@@ -45,7 +45,7 @@ export function EditPostForm({ post, catalog, requireType, requireTag, mode, bus
       </div></fieldset>
       <p className="panel-muted">Модератор меняет классификацию, но не содержание публикации.</p>
     </>}
-    {formError && <p className="field-error" role="alert">{formError}</p>}
+    {formError && <p className="post-form-feedback field-error" role="alert">{formError}</p>}
     <div className="form-actions"><button className="secondary-button" onClick={onCancel} type="button">Отмена</button>
       <button className="primary-button" disabled={busy} type="submit">{busy ? "Сохраняем…" : "Сохранить"}</button></div>
   </form>;

@@ -6,6 +6,7 @@ export interface UserRow {
   email: string;
   display_name: string;
   password_hash: string;
+  avatar_id: string | null;
 }
 
 @Injectable()
@@ -14,7 +15,7 @@ export class AuthRepository {
 
   async createUser(id: string, email: string, displayName: string, passwordHash: string): Promise<UserRow> {
     const result = await this.database.query<UserRow>(
-      "INSERT INTO users(id, email, display_name, password_hash) VALUES($1, $2, $3, $4) RETURNING id, email, display_name, password_hash",
+      "INSERT INTO users(id, email, display_name, password_hash) VALUES($1, $2, $3, $4) RETURNING id, email, display_name, password_hash, NULL::uuid AS avatar_id",
       [id, email, displayName, passwordHash],
     );
     return result.rows[0];
@@ -22,7 +23,8 @@ export class AuthRepository {
 
   async findUserByEmail(email: string): Promise<UserRow | undefined> {
     const result = await this.database.query<UserRow>(
-      "SELECT id, email, display_name, password_hash FROM users WHERE email = $1",
+      `SELECT u.id, u.email, u.display_name, u.password_hash, a.id AS avatar_id
+       FROM users u LEFT JOIN user_avatars a ON a.user_id = u.id WHERE u.email = $1`,
       [email],
     );
     return result.rows[0];
@@ -30,13 +32,16 @@ export class AuthRepository {
 
   async findUserById(id: string): Promise<UserRow | undefined> {
     const result = await this.database.query<UserRow>(
-      "SELECT id, email, display_name, password_hash FROM users WHERE id = $1", [id]);
+      `SELECT u.id, u.email, u.display_name, u.password_hash, a.id AS avatar_id
+       FROM users u LEFT JOIN user_avatars a ON a.user_id = u.id WHERE u.id = $1`, [id]);
     return result.rows[0];
   }
 
   async updateProfile(id: string, displayName: string, email: string): Promise<UserRow> {
     const result = await this.database.query<UserRow>(
-      "UPDATE users SET display_name=$2, email=$3 WHERE id=$1 RETURNING id, email, display_name, password_hash",
+      `UPDATE users SET display_name=$2, email=$3 WHERE id=$1
+       RETURNING id, email, display_name, password_hash,
+         (SELECT a.id FROM user_avatars a WHERE a.user_id = users.id) AS avatar_id`,
       [id, displayName, email]);
     return result.rows[0];
   }
@@ -58,7 +63,9 @@ export class AuthRepository {
 
   async findUserBySession(tokenHash: Buffer): Promise<UserRow | undefined> {
     const result = await this.database.query<UserRow>(
-      "SELECT u.id, u.email, u.display_name, u.password_hash FROM auth_sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > now()",
+      `SELECT u.id, u.email, u.display_name, u.password_hash, a.id AS avatar_id
+       FROM auth_sessions s JOIN users u ON u.id = s.user_id
+       LEFT JOIN user_avatars a ON a.user_id = u.id WHERE s.token_hash = $1 AND s.expires_at > now()`,
       [tokenHash],
     );
     return result.rows[0];

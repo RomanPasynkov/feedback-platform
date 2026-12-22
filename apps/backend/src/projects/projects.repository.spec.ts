@@ -16,6 +16,7 @@ describe("project card role summary", () => {
       CREATE TABLE projects (id uuid PRIMARY KEY, name text NOT NULL, description text NOT NULL,
         owner_id uuid, require_post_type boolean NOT NULL DEFAULT false,
         require_post_tag boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
+      CREATE TABLE project_avatars (project_id uuid PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE, id uuid NOT NULL);
       CREATE TABLE project_members (project_id uuid NOT NULL, user_id uuid NOT NULL);
       CREATE TABLE project_roles (id uuid PRIMARY KEY, project_id uuid NOT NULL, name text NOT NULL,
         color text NOT NULL, position integer NOT NULL, created_at timestamptz NOT NULL DEFAULT now());

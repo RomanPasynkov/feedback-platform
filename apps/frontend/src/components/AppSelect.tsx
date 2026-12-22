@@ -30,11 +30,12 @@ export function AppSelect({ value, options, onChange, ariaLabel, disabled = fals
     if (!rect) return;
     const maxHeight = Math.min(240, window.innerHeight - 16);
     const menuHeight = Math.min(options.length * 38 + 8, maxHeight);
+    const width = Math.min(Math.max(rect.width, 200), window.innerWidth - 16);
     const opensAbove = window.innerHeight - rect.bottom < menuHeight + 8 && rect.top > window.innerHeight - rect.bottom;
     setPosition({
       top: opensAbove ? Math.max(8, rect.top - menuHeight - 6) : Math.min(window.innerHeight - menuHeight - 8, rect.bottom + 6),
-      left: Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8)),
-      width: Math.min(rect.width, window.innerWidth - 16),
+      left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
+      width,
       maxHeight,
     });
   }, [options.length]);

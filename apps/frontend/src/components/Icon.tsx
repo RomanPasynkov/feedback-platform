@@ -1,8 +1,10 @@
 import {
   Bell,
   Bookmark,
+  Camera,
   ChevronDown,
   ChevronUp,
+  Copy,
   Filter,
   Folder,
   GripVertical,
@@ -14,6 +16,8 @@ import {
   Plus,
   Search,
   Settings,
+  ShieldCheck,
+  Timer,
   Users,
   X,
   type LucideIcon,
@@ -22,9 +26,11 @@ import {
 const icons = {
   bell: Bell,
   bookmark: Bookmark,
+  camera: Camera,
   "chevron-down": ChevronDown,
   "chevron-up": ChevronUp,
   close: X,
+  copy: Copy,
   filter: Filter,
   folder: Folder,
   grid: LayoutGrid,
@@ -36,6 +42,8 @@ const icons = {
   plus: Plus,
   search: Search,
   settings: Settings,
+  shield: ShieldCheck,
+  timer: Timer,
   users: Users,
 } satisfies Record<string, LucideIcon>;
 

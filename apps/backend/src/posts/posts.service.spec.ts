@@ -7,6 +7,7 @@ import { PostsService } from "./posts.service";
 import { ProjectsService } from "../projects/projects.service";
 import { ProjectManagementService } from "../projects/project-management.service";
 import { NotificationsService } from "../notifications/notifications.service";
+import type { PostModerationService } from "../post-moderation/post-moderation.service";
 import { PERMISSION_KEYS, type PermissionKey } from "../projects/dto/management.dto";
 
 function createService(initialStatus: string | null = "new", granted: readonly PermissionKey[] = PERMISSION_KEYS): PostsService {
@@ -22,6 +23,7 @@ function createService(initialStatus: string | null = "new", granted: readonly P
       validateStatus: async (_projectId: string, status: string) => ({ name: status }),
       validateTypeAndTags: async () => {},
     } as unknown as ProjectManagementService,
+    { check: async () => {} } as unknown as PostModerationService,
   );
 }
 

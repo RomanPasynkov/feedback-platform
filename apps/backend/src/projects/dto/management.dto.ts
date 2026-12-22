@@ -9,6 +9,7 @@ export const PERMISSION_KEYS = [
   "project.posts.status.manage",
   "project.posts.classification.manage",
   "project.posts.delete",
+  "project.comments.delete",
 ] as const;
 export type PermissionKey = typeof PERMISSION_KEYS[number];
 

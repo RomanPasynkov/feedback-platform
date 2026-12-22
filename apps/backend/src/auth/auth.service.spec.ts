@@ -8,7 +8,7 @@ function setup() {
   const sessions = new Map<string, { userId: string; expiresAt: Date }>();
   const repository = {
     async createUser(id: string, email: string, displayName: string, passwordHash: string) {
-      const row = { id, email, display_name: displayName, password_hash: passwordHash };
+      const row = { id, email, display_name: displayName, password_hash: passwordHash, avatar_id: null };
       users.set(email, row);
       return row;
     },

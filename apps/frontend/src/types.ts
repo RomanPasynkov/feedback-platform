@@ -5,7 +5,8 @@ export type PermissionKey =
   | "project.catalog.manage"
   | "project.posts.status.manage"
   | "project.posts.classification.manage"
-  | "project.posts.delete";
+  | "project.posts.delete"
+  | "project.comments.delete";
 
 export const permissionLabels: Record<PermissionKey, string> = {
   "project.manage": "Настройки проекта",
@@ -15,6 +16,7 @@ export const permissionLabels: Record<PermissionKey, string> = {
   "project.posts.status.manage": "Статусы публикаций",
   "project.posts.classification.manage": "Типы и теги публикаций",
   "project.posts.delete": "Удаление чужих публикаций",
+  "project.comments.delete": "Удаление чужих комментариев",
 };
 
 export interface Post {
@@ -22,6 +24,7 @@ export interface Post {
   projectId: string;
   authorId: string | null;
   authorName: string | null;
+  authorAvatarId: string | null;
   title: string;
   description: string;
   type: string | null;
@@ -32,6 +35,19 @@ export interface Post {
   createdAt: string;
 }
 
+export interface PostComment {
+  id: string;
+  postId: string;
+  authorId: string | null;
+  authorName: string | null;
+  authorAvatarId: string | null;
+  body: string;
+  createdAt: string;
+  editedAt: string | null;
+  score: number;
+  currentUserVote: -1 | 0 | 1;
+}
+
 export interface CreatePostInput {
   title: string;
   description: string;
@@ -39,10 +55,13 @@ export interface CreatePostInput {
   tags: string[];
 }
 
+export type AvatarKind = "users" | "projects";
+
 export interface User {
   id: string;
   email: string;
   displayName: string;
+  avatarId: string | null;
 }
 
 export interface RegisterInput {
@@ -55,6 +74,7 @@ export interface Project {
   id: string;
   name: string;
   description: string;
+  avatarId: string | null;
   ownerId: string | null;
   memberCount: number;
   isMember: boolean;
@@ -70,9 +90,22 @@ export interface ProjectInput {
   description: string;
 }
 
+export interface ModerationWordRule {
+  text: string;
+  match: "whole" | "prefix" | "suffix" | "contains";
+  caseSensitive: boolean;
+}
+
+export interface PostModerationSettings {
+  words: { enabled: boolean; rules: ModerationWordRule[] };
+  rate: { enabled: boolean; maxPosts: number; windowMinutes: number };
+  duplicates: { enabled: boolean; windowHours: number };
+}
+
 export interface ProjectMember {
   id: string;
   displayName: string;
+  avatarId: string | null;
   joinedAt: string;
   isOwner: boolean;
   roleIds: string[];

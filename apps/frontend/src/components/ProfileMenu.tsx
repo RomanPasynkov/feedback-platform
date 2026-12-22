@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { Icon } from "./Icon";
+import { Avatar } from "./Avatar";
 import type { User } from "../types";
 
 export function ProfileMenu({ user, onLogout }: { user: User; onLogout: () => Promise<void> }) {
@@ -25,7 +26,7 @@ export function ProfileMenu({ user, onLogout }: { user: User; onLogout: () => Pr
 
   return <div className="profile-menu" ref={root}>
     <button aria-expanded={open} aria-haspopup="menu" aria-label={`Профиль: ${user.displayName}`} className="profile-trigger" onClick={() => setOpen(!open)} type="button">
-      <span className="avatar top-avatar">{user.displayName.slice(0, 2).toUpperCase()}</span>
+      <Avatar className="top-avatar" id={user.avatarId} kind="users" name={user.displayName} />
       <span className="profile-trigger-name">{user.displayName}</span>
       <Icon name="chevron-down" size={15} />
     </button>
